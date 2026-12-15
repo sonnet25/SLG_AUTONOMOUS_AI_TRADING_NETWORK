@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLG AI COMMAND CENTER</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>SLG AI COMMAND CENTER</h1>
+        <span class="subtitle">Autonomous Multi-Agent Trading &amp; Risk Network</span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <span id="mode-badge" class="badge badge-demo">MODE: LOADING</span>
+      <span id="ws-badge" class="badge badge-warn">WS: CONNECTING</span>
+      <button id="btn-login" class="btn btn-primary">Admin Login</button>
+      <button id="btn-logout" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <main class="grid-shell">
+    <!-- 1. EXECUTIVE OVERVIEW -->
+    <section class="card span-12" id="sec-overview">
+      <div class="card-header">
+        <h2>Executive Overview</h2>
+        <span id="last-updated" class="muted">--</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Active Mode</span><strong id="kpi-mode">--</strong></div>
+        <div class="kpi"><span class="kpi-label">Accepting Orders</span><strong id="kpi-orders">--</strong></div>
+        <div class="kpi"><span class="kpi-label">Open Positions</span><strong id="kpi-open">0</strong></div>
+        <div class="kpi"><span class="kpi-label">Closed Trades</span><strong id="kpi-closed">0</strong></div>
+        <div class="kpi"><span class="kpi-label">Total PnL</span><strong id="kpi-pnl">0.00</strong></div>
+        <div class="kpi"><span class="kpi-label">Win Rate</span><strong id="kpi-winrate">0%</strong></div>
+      </div>
+    </section>
+
+    <!-- 2. ROBOTICS ENGINE VISUALIZATION (REAL BACKEND TELEMETRY ONLY) -->
+    <section class="card span-8" id="sec-robotics">
+      <div class="card-header">
+        <h2>Autonomous Robotics Engine</h2>
+        <span class="muted">Live Backend Pipeline State</span>
+      </div>
+      <div class="robotics-stage" id="robotics-canvas">
+        <svg viewBox="0 0 820 260" class="robotics-svg" aria-label="SLG Robotics Pipeline">
+          <defs>
+            <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#00e5a3" />
+            </linearGradient>
+          </defs>
+          <path class="pipe-line" d="M 90 70 L 270 70 L 450 70 L 630 70" />
+          <path class="pipe-line" d="M 270 70 L 270 190 L 450 190 L 630 190" />
+          <path class="pipe-line" d="M 630 70 L 740 130 L 630 190" />
+
+          <g class="robo-node" data-stage="market_data_collection" transform="translate(20, 35)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">MARKET DATA</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="agent_availability" transform="translate(200, 35)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">AI AGENTS (5)</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="ai_analysis" transform="translate(380, 35)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">AI ANALYSIS</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="decision_processing" transform="translate(560, 35)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">DECISION ENGINE</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="risk_validation" transform="translate(200, 155)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">AI RISK + SAFETY</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="trading_execution" transform="translate(380, 155)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">EXECUTION</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+          <g class="robo-node" data-stage="video_processing" transform="translate(560, 155)">
+            <rect width="140" height="70" rx="10" />
+            <text x="70" y="28" text-anchor="middle" class="node-title">LIVE VIDEO AI</text>
+            <text x="70" y="50" text-anchor="middle" class="node-state">idle</text>
+          </g>
+        </svg>
+      </div>
+      <div id="telemetry-log" class="log-feed"></div>
+    </section>
+
+    <!-- 3. DEMO/REAL ACCOUNT STATUS & ADMIN CONTROL CENTER -->
+    <section class="card span-4" id="sec-admin">
+      <div class="card-header">
+        <h2>Account &amp; Admin Control</h2>
+        <span id="auth-status" class="badge badge-muted">READ-ONLY</span>
+      </div>
+      <div id="account-switch-details" class="stack-sm"></div>
+      <div class="action-grid">
+        <button id="btn-scan-markets" class="btn btn-secondary">Scan Markets</button>
+        <button id="btn-reload-env" class="btn btn-secondary">Reload Env Mode</button>
+        <button id="btn-auth-live" class="btn btn-warn">Authorize Live Mode</button>
+        <button id="btn-manage-pos" class="btn btn-secondary">Run Trade Manager</button>
+        <button id="btn-shutdown" class="btn btn-danger">Emergency Shutdown</button>
+        <button id="btn-resume" class="btn btn-primary">Resume System</button>
+      </div>
+      <div class="backend-url-box">
+        <label for="backend-url-input">Backend API URL</label>
+        <div class="inline-row">
+          <input id="backend-url-input" type="text" placeholder="http://localhost:8000" />
+          <button id="btn-save-backend" class="btn btn-ghost">Connect</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE MARKET SCANNER -->
+    <section class="card span-6" id="sec-markets">
+      <div class="card-header">
+        <h2>Live Market Scanner</h2>
+        <span id="market-scan-time" class="muted">--</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Symbol</th><th>Class</th><th>Last</th><th>Spread (bps)</th><th>Regime</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="markets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. LIVE VIDEO AUTOMATION & SOURCE MANAGEMENT -->
+    <section class="card span-6" id="sec-video">
+      <div class="card-header">
+        <h2>Live Video Automation</h2>
+        <span id="video-state-badge" class="badge badge-muted">DISABLED</span>
+      </div>
+      <div class="video-box">
+        <img id="video-preview-img" alt="SLG Live Video Preview" class="hidden" />
+        <div id="video-placeholder" class="video-placeholder">No active video frame</div>
+      </div>
+      <div id="video-meta" class="stack-sm muted"></div>
+      <button id="btn-refresh-video" class="btn btn-secondary">Refresh Video Frame</button>
+    </section>
+
+    <!-- 6. AI INTELLIGENCE NETWORK (5 AGENTS) -->
+    <section class="card span-6" id="sec-agents">
+      <div class="card-header">
+        <h2>AI Intelligence Network</h2>
+        <span id="ai-cost-total" class="muted">Est. Cost: $0.00</span>
+      </div>
+      <div id="agents-list" class="agent-grid"></div>
+    </section>
+
+    <!-- 7. CENTRAL DECISION MONITOR & AUTOMATED TRADING APPROVAL -->
+    <section class="card span-6" id="sec-decisions">
+      <div class="card-header">
+        <h2>Central Decision Monitor</h2>
+        <span class="muted">Proposals &amp; Approvals</span>
+      </div>
+      <div id="decisions-list" class="stack-sm scroll-panel"></div>
+    </section>
+
+    <!-- 8. AI RISK MANAGEMENT -->
+    <section class="card span-6" id="sec-risk">
+      <div class="card-header">
+        <h2>AI Risk Management &amp; Safety Audit</h2>
+        <span id="risk-status-badge" class="badge badge-ok">ACTIVE</span>
+      </div>
+      <div id="risk-audits-list" class="stack-sm scroll-panel"></div>
+    </section>
+
+    <!-- 9. API CONNECTION MONITOR & TELEGRAM / SYSTEM HEALTH -->
+    <section class="card span-6" id="sec-health">
+      <div class="card-header">
+        <h2>API Connection Monitor &amp; System Health</h2>
+        <span id="db-health-badge" class="badge badge-muted">DB: --</span>
+      </div>
+      <div id="api-monitor-grid" class="api-grid"></div>
+    </section>
+
+    <!-- 10. OPEN POSITIONS & TRADE HISTORY -->
+    <section class="card span-6" id="sec-positions">
+      <div class="card-header"><h2>Open Positions</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Symbol</th><th>Dir</th><th>Qty</th><th>Entry</th><th>SL</th><th>TP</th><th>PnL</th></tr></thead>
+          <tbody id="positions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-6" id="sec-history">
+      <div class="card-header"><h2>Trade History &amp; Analytics</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Symbol</th><th>Mode</th><th>Dir</th><th>Entry</th><th>Exit</th><th>PnL</th><th>Status</th></tr></thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Admin Authentication</h3>
+      <input id="login-username" type="text" placeholder="Username (e.g. admin)" />
+      <input id="login-password" type="password" placeholder="Password" />
+      <div class="inline-row">
+        <button id="btn-submit-login" class="btn btn-primary">Sign In</button>
+        <button id="btn-close-login" class="btn btn-ghost">Cancel</button>
+      </div>
+      <p id="login-error" class="error-text"></p>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/robotics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

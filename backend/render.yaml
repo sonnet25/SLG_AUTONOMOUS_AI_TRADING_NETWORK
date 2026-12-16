@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: slg-autonomous-trading-backend
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/system/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: INTRADAY_ONLY
+        value: "true"

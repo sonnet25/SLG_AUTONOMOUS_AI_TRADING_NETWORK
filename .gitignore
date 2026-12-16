@@ -1,40 +1,18 @@
-# Environment & Secrets
 .env
-.env.local
-.env.production
-*.env
-!.env.example
-
-# Python
+backend/.env
+dashboard/.env
+dashboard/.env.local
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
-venv/
-.venv/
-env/
-ENV/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Databases & Local State
 *.db
 *.sqlite
 *.sqlite3
-slg_local_state.db
-
-# Video & Temporary Artifacts
-/tmp/slg-video/
-*.mp4
-*.ts
-*.m3u8
-*.log
+.venv/
+venv/
+node_modules/
+dashboard/dist/
+.pytest_cache/
 logs/
-
-# OS & IDE
+*.log
 .DS_Store
-Thumbs.db
-*.swp
-*.swo

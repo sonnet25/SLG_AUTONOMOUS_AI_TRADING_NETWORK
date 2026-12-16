@@ -1,29 +1,12 @@
 # Deployment Guide (Termux -> GitHub -> Render -> Vercel)
 
-## 1. Push to GitHub from Termux
-```bash
-cd ~/SLG_AUTONOMOUS_AI_TRADING_NETWORK
-git init -b main
-git add .
-git commit -m "Initial production release: SLG Autonomous AI Trading Network"
-git remote add origin https://github.com/<YOUR_USERNAME>/SLG_AUTONOMOUS_AI_TRADING_NETWORK.git
-git push -u origin main
-```
-
-## 2. Deploy Backend & Persistent Workers on Render
-1. Open Render Dashboard -> **New +** -> **Blueprint**.
-2. Connect your `SLG_AUTONOMOUS_AI_TRADING_NETWORK` GitHub repository.
-3. Render reads `render.yaml` and provisions:
-   - `slg-backend-api` (FastAPI + WebSocket)
-   - `slg-trading-worker` (always-on trading & risk engine)
-   - `slg-video-worker` (independent FFmpeg/OpenCV video automation)
-   - `slg-telegram-worker` (Telegram bot poller)
-   - `slg-postgres` & `slg-redis`
-4. Add your private API keys and `ADMIN_PASSWORD_HASH` in Render Environment Groups/Variables.
-5. Verify health at `https://<your-render-service>.onrender.com/health`.
-
-## 3. Deploy Dashboard on Vercel
-1. Open Vercel Dashboard -> **Add New Project** -> Import `SLG_AUTONOMOUS_AI_TRADING_NETWORK`.
-2. Set **Root Directory** to `dashboard`.
-3. Deploy (no build step required; `vercel.json` configures static headers).
-4. Open your Vercel URL, enter your Render Backend URL in the **Backend API URL** field, and click **Connect**.
+1. Push complete repository from Termux to GitHub.
+2. **Render (Backend)**:
+   - Create a PostgreSQL database in Render (Always-On starter or standard recommended for persistent trading).
+   - Create a Web Service connected to the GitHub repo, using `backend/render.yaml` or Root Directory `backend`, Build Command `pip install -r requirements.txt`, Start Command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+   - Set all environment variables from `.env.example` (including `DATABASE_URL` from Render Postgres).
+   - Use an always-on Render instance plan so background market loops and position management never sleep.
+3. **Vercel (Dashboard)**:
+   - Import the GitHub repo in Vercel with Root Directory `dashboard`, Framework `Vite`, Build Command `npm run build`, Output Directory `dist`.
+   - Set `VITE_BACKEND_URL` to your Render backend URL (e.g. `https://slg-trading-backend.onrender.com`).
+   - Update `FRONTEND_URL` on Render to your Vercel URL so CORS permits dashboard requests.

@@ -145,10 +145,16 @@
         <span id="video-state-badge" class="badge badge-muted">DISABLED</span>
       </div>
       <div class="video-box">
+        <video id="video-hls-player" class="hidden" autoplay muted loop playsinline controls style="width:100%;max-height:320px;border-radius:8px;background:#000;"></video>
         <img id="video-preview-img" alt="SLG Live Video Preview" class="hidden" />
         <div id="video-placeholder" class="video-placeholder">No active video frame</div>
       </div>
       <div id="video-meta" class="stack-sm muted"></div>
+      <div id="video-automation-live-log" class="muted" style="margin:8px 0;font-size:12px;"></div>
+      <div class="inline-row" style="margin-bottom:8px;">
+        <input id="hls-url-input" type="text" placeholder="https://stream.mux.com/....m3u8" />
+        <button id="btn-play-hls" class="btn btn-primary" type="button">Play HLS</button>
+      </div>
       <button id="btn-refresh-video" class="btn btn-secondary">Refresh Video Frame</button>
     </section>
 
@@ -227,5 +233,83 @@
   <script src="js/api.js"></script>
   <script src="js/robotics.js"></script>
   <script src="js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+  <script>
+    (function () {
+      const DEFAULT_HLS = "https://stream.mux.com/wdtikmvd2Y62VdiXZz97XrLeMVkAwliAAPgBQLEyAOA.m3u8";
+      const videoEl = document.getElementById("video-hls-player");
+      const imgEl = document.getElementById("video-preview-img");
+      const phEl = document.getElementById("video-placeholder");
+      const logEl = document.getElementById("video-automation-live-log");
+      const urlInput = document.getElementById("hls-url-input");
+      const playBtn = document.getElementById("btn-play-hls");
+      let hlsInstance = null;
+      let activeSrc = "";
+
+      function hideStaticPreview() {
+        if (!videoEl.classList.contains("hidden")) {
+          if (imgEl) imgEl.classList.add("hidden");
+          if (phEl) phEl.classList.add("hidden");
+        }
+      }
+
+      function startHls(url) {
+        if (!url || !videoEl || url === activeSrc) return;
+        activeSrc = url;
+        localStorage.setItem("slg_hls_url", url);
+        videoEl.classList.remove("hidden");
+        hideStaticPreview();
+
+        if (window.Hls && Hls.isSupported()) {
+          if (hlsInstance) hlsInstance.destroy();
+          hlsInstance = new Hls({ enableWorker: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(videoEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+          videoEl.src = url;
+          videoEl.play().catch(() => {});
+        }
+      }
+
+      const savedUrl = localStorage.getItem("slg_hls_url") || DEFAULT_HLS;
+      if (urlInput) urlInput.value = savedUrl;
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          activeSrc = "";
+          startHls((urlInput.value || "").trim());
+        });
+      }
+
+      async function pollVideoAutomation() {
+        hideStaticPreview();
+        const apiBase = (
+          document.getElementById("backend-url-input")?.value ||
+          localStorage.getItem("slg_backend_url") ||
+          "https://slg-autonomous-ai-trading-network.onrender.com"
+        ).replace(/\/+$/, "");
+        try {
+          const r = await fetch(`${apiBase}/api/video`);
+          if (!r.ok) return;
+          const d = await r.json();
+          const streamUrl = d.source_url || localStorage.getItem("slg_hls_url") || DEFAULT_HLS;
+          if (d.state === "live" || d.state === "processing" || d.source_configured) {
+            startHls(streamUrl);
+          }
+          if (logEl) {
+            const ts = d.last_frame_at ? new Date(d.last_frame_at).toLocaleTimeString() : "Waiting";
+            logEl.innerHTML =
+              `<strong>Live Automation State:</strong> ${d.state || "--"} | ` +
+              `<strong>Last Frame Check:</strong> ${ts}<br>` +
+              `<strong>AI Vision:</strong> ${d.last_ai_analysis || d.error_detail || "Scanning stream..."}`;
+          }
+        } catch (_) {}
+      }
+
+      pollVideoAutomation();
+      setInterval(pollVideoAutomation, 10000);
+      setInterval(hideStaticPreview, 1500);
+    })();
+  </script>
 </body>
-</html>
+      </html>
